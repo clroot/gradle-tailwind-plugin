@@ -58,6 +58,15 @@ val functionalTestTask =
         testClassesDirs = functionalTest.output.classesDirs
         classpath = functionalTest.runtimeClasspath
         useJUnitPlatform()
+        // One Gradle user home for every functional test, so one TestKit daemon serves them
+        // all. A home per test would leave a daemon writing into a directory JUnit deletes.
+        systemProperty(
+            "tailwind.testKitDir",
+            layout.buildDirectory
+                .dir("testkit")
+                .get()
+                .asFile.absolutePath,
+        )
     }
 
 gradlePlugin.testSourceSets(functionalTest)

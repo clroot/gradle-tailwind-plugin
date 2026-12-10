@@ -14,6 +14,7 @@ class TailwindPluginFunctionalTest {
         GradleRunner
             .create()
             .withProjectDir(projectDir)
+            .withTestKitDir(testKitDir)
             .withPluginClasspath()
             .withArguments(*args)
             .forwardOutput()

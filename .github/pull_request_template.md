@@ -24,5 +24,6 @@ settings that change. Delete this section if there are none.
 ## Testing
 
 <!--
-Commands you ran and their results, and what you checked by hand. Say what was not verified.
+Commands you ran and their results (./gradlew check), and what you
+checked by hand. Say what was not verified.
 -->

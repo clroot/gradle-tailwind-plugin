@@ -6,6 +6,16 @@ server-rendered apps - no Node.js required.
 Everything that is committed or posted to GitHub is written in English:
 code, comments, docs, commit messages, issues and pull requests.
 
+## Checks
+
+Run the checks before every commit. `ktlintFormat` fixes what it can,
+and `check` runs ktlint, the unit tests and the TestKit functional
+tests.
+
+```sh
+./gradlew ktlintFormat check
+```
+
 ## Workflow
 
 Every change belongs to one GitHub issue, and one pull request closes

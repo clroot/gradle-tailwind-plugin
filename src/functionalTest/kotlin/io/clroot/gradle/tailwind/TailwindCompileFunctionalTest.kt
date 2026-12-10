@@ -9,8 +9,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
 /**
- * Runs the real CLI. It is downloaded once into TestKit's own Gradle user home, which
- * outlives the test run.
+ * Runs the real CLI. It is downloaded once into the Gradle user home the functional tests share.
  */
 class TailwindCompileFunctionalTest {
     @field:TempDir
@@ -23,6 +22,7 @@ class TailwindCompileFunctionalTest {
         GradleRunner
             .create()
             .withProjectDir(projectDir)
+            .withTestKitDir(testKitDir)
             .withPluginClasspath()
             .withArguments(*args, "--configuration-cache", "--build-cache")
             .forwardOutput()

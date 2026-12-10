@@ -1,6 +1,5 @@
 package io.clroot.gradle.tailwind
 
-import io.clroot.gradle.tailwind.download.Checksums
 import io.clroot.gradle.tailwind.download.TailwindDownloadService
 import io.clroot.gradle.tailwind.platform.Platform
 import io.clroot.gradle.tailwind.task.TailwindCompileTask
@@ -106,11 +105,7 @@ class TailwindPlugin : Plugin<Project> {
             task.description = "Downloads and verifies the Tailwind CSS standalone CLI."
             task.version.set(extension.version)
             task.assetName.set(assetName)
-            task.sha256.set(
-                extension.sha256.orElse(
-                    extension.version.zip(assetName) { version, asset -> Checksums.pinned.require(version, asset) },
-                ),
-            )
+            task.sha256.set(extension.sha256)
             task.downloadBaseUrl.set(extension.downloadBaseUrl)
             task.offline.set(offline)
             task.executableFile.set(

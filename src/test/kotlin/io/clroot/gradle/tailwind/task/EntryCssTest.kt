@@ -20,7 +20,7 @@ class EntryCssTest {
             @import "$prefix/tailwind.css";
             @source "$prefix/src/main/kotlin";
 
-            """.trimIndent().replace("\n", System.lineSeparator()),
+            """.trimIndent(),
         )
     }
 

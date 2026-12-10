@@ -76,4 +76,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
     testRuntimeOnly(libs.junit.platform.launcher)
+
+    // Functional tests reuse the plugin's own helpers, such as the platform's asset name.
+    "functionalTestImplementation"(sourceSets.main.map { it.output })
 }

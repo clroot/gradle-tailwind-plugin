@@ -33,6 +33,35 @@ jobs:
           name: test-reports-${{ matrix.os }}
           path: build/reports/tests/
 
+  # 8.2 is the oldest Gradle version the plugin runs on. The tests that apply the Kotlin Gradle
+  # Plugin are skipped below 8.14, which that plugin needs.
+  compatibility:
+    name: Gradle ${{ matrix.gradle }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gradle: ["8.2.1", "8.14.3"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Run the functional tests on Gradle ${{ matrix.gradle }}
+        run: ./gradlew functionalTest -PtestGradleVersion=${{ matrix.gradle }}
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-gradle-${{ matrix.gradle }}
+          path: build/reports/tests/
+
   examples:
     runs-on: ubuntu-latest
     strategy:

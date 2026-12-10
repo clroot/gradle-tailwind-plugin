@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpServer
 import io.clroot.gradle.tailwind.download.TailwindDownloadService
 import io.clroot.gradle.tailwind.platform.Platform
 import org.assertj.core.api.Assertions.assertThat
-import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -58,13 +57,7 @@ class TailwindSetupFunctionalTest {
     private fun runner(
         dir: File,
         vararg args: String,
-    ) = GradleRunner
-        .create()
-        .withProjectDir(dir)
-        .withTestKitDir(testKitDir)
-        .withPluginClasspath()
-        .withArguments(*args, "--configuration-cache")
-        .forwardOutput()
+    ) = testRunner(dir).withArguments(*args, "--configuration-cache")
 
     private fun writeBuild(
         dir: File,

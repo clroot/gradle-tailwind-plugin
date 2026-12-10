@@ -55,6 +55,17 @@ gradlePlugin {
 
 val functionalTest: SourceSet = sourceSets.create("functionalTest")
 
+// TestKit loads the plugin under test in a class loader of its own, which cannot see plugins
+// that a test build resolves. The Kotlin plugin is therefore injected along with it, and
+// test builds apply it without a version.
+val kotlinPluginForTests: Configuration by configurations.creating {
+    isCanBeConsumed = false
+}
+
+tasks.pluginUnderTestMetadata {
+    pluginClasspath.from(kotlinPluginForTests)
+}
+
 configurations["functionalTestImplementation"].extendsFrom(configurations["testImplementation"])
 configurations["functionalTestRuntimeOnly"].extendsFrom(configurations["testRuntimeOnly"])
 
@@ -87,6 +98,10 @@ tasks.test {
 }
 
 dependencies {
+    // Only used when a project applies the Kotlin Multiplatform plugin, which then provides it.
+    compileOnly(libs.kotlin.gradle.plugin)
+    kotlinPluginForTests(libs.kotlin.gradle.plugin)
+
     // java-gradle-plugin adds the Gradle API for compilation only.
     testImplementation(gradleApi())
     testImplementation(libs.junit.jupiter)

@@ -62,6 +62,9 @@ class TailwindSourcesPlugin : Plugin<Project> {
         project.pluginManager.withPlugin("java") {
             scanMainSourceSet(project, extension)
         }
+        KotlinMultiplatformSupport.whenApplied(project) {
+            scanMainCompilations(project, extension)
+        }
     }
 
     private fun scanMainSourceSet(

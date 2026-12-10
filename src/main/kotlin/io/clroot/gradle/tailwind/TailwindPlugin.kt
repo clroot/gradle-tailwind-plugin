@@ -22,6 +22,9 @@ class TailwindPlugin : Plugin<Project> {
         project.pluginManager.withPlugin("java") {
             addToMainResources(project, compile)
         }
+        KotlinMultiplatformSupport.whenApplied(project) {
+            addToJvmResources(project, extension, compile)
+        }
     }
 
     private fun registerCompile(

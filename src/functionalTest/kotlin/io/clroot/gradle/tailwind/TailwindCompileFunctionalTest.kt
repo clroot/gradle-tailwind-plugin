@@ -158,6 +158,7 @@ class TailwindCompileFunctionalTest {
 
     @Test
     fun `scans Kotlin sources of a Kotlin JVM project`() {
+        assumeKotlinPluginRuns()
         writeBuild(plugins = "kotlin(\"jvm\")")
         write("src/main/kotlin/example/Page.kt", "package example\n\nval html = \"<p class='columns-3'>\"\n")
         write("src/main/jte/page.jte", "<p class=\"italic\">")

@@ -2,6 +2,7 @@ package io.clroot.gradle.tailwind
 
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.testkit.runner.TaskOutcome
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -9,6 +10,9 @@ import java.io.File
 class TailwindMultiplatformFunctionalTest {
     @field:TempDir
     lateinit var projectDir: File
+
+    @BeforeEach
+    fun kotlinPlugin() = assumeKotlinPluginRuns()
 
     private fun runner(vararg args: String) = testRunner(projectDir).withArguments(*args, "--configuration-cache")
 

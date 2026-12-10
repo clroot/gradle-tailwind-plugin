@@ -19,7 +19,7 @@ Thymeleaf, JTE, kotlinx.html or Compose HTML.
 
 ## Requirements
 
-- Gradle GRADLE_MINIMUM or newer
+- Gradle 8.2 or newer
 - Java 17 or newer to run Gradle
 - Tailwind CSS 4.0.0 to 4.3.5
 
@@ -215,6 +215,9 @@ For Compose HTML hydration, where `shared` is multiplatform and `server` is a JV
 
 The plugin reads the Kotlin plugin's model, so both must be loaded by the same class loader.
 Declare them in the same `plugins` block, or both in the root project with `apply false`.
+
+The Kotlin Gradle Plugin has a minimum Gradle version of its own, which is newer than this
+plugin's: version 2.4.21 needs Gradle 8.14.
 
 ## Development loop
 

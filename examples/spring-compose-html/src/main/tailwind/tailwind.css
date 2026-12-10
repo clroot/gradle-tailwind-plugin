@@ -1,0 +1,15 @@
+/* The plugin imports Tailwind and adds the @source lines. */
+@theme {
+  --color-ink: #1f2a2e;
+  --color-accent: #2f6f5e;
+  --color-muted: #7a8580;
+  --color-rule: #e7e2d8;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+}
+
+@layer base {
+  body {
+    background: radial-gradient(circle at 15% 0%, #dbe8de, transparent 45%), #f4f1ea;
+  }
+}

@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gradle: ["8.0.2", "8.14.3"]
+        gradle: ["8.2.1", "8.5", "8.8", "8.10.2", "8.11.1", "8.14.3"]
     steps:
       - uses: actions/checkout@v4
 

@@ -58,9 +58,10 @@ val functionalTest: SourceSet = sourceSets.create("functionalTest")
 // TestKit loads the plugin under test in a class loader of its own, which cannot see plugins
 // that a test build resolves. The Kotlin plugin is therefore injected along with it, and
 // test builds apply it without a version.
-val kotlinPluginForTests: Configuration by configurations.creating {
-    isCanBeConsumed = false
-}
+val kotlinPluginForTests: Configuration =
+    configurations.create("kotlinPluginForTests") {
+        isCanBeConsumed = false
+    }
 
 tasks.pluginUnderTestMetadata {
     pluginClasspath.from(kotlinPluginForTests)

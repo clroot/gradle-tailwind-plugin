@@ -71,6 +71,8 @@ tasks.test {
 }
 
 dependencies {
+    // java-gradle-plugin adds the Gradle API for compilation only.
+    testImplementation(gradleApi())
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
     testRuntimeOnly(libs.junit.platform.launcher)

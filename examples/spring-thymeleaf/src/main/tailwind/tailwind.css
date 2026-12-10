@@ -1,0 +1,6 @@
+/* The plugin imports Tailwind and adds the @source lines. */
+@theme {
+  --color-paper: #f6f3ec;
+  --color-ink: #20282b;
+  --color-accent: #2f6f5e;
+}

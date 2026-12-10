@@ -1,0 +1,77 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    `java-gradle-plugin`
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.plugin.publish)
+    alias(libs.plugins.ktlint)
+}
+
+group = property("group") as String
+version = property("version") as String
+
+repositories {
+    mavenCentral()
+}
+
+// The plugin targets Java 17 bytecode but builds on any newer JDK.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        freeCompilerArgs.add("-Xjdk-release=17")
+    }
+}
+
+gradlePlugin {
+    website = "https://github.com/clroot/gradle-tailwind-plugin"
+    vcsUrl = "https://github.com/clroot/gradle-tailwind-plugin"
+
+    plugins {
+        create("tailwind") {
+            id = "io.clroot.gradle-tailwind"
+            displayName = "Gradle Tailwind Plugin"
+            description = "Builds Tailwind CSS v4 with the standalone CLI for JVM server-rendered apps - no Node.js required"
+            tags = listOf("tailwind", "tailwindcss", "css", "frontend")
+            implementationClass = "io.clroot.gradle.tailwind.TailwindPlugin"
+        }
+    }
+}
+
+val functionalTest: SourceSet = sourceSets.create("functionalTest")
+
+configurations["functionalTestImplementation"].extendsFrom(configurations["testImplementation"])
+configurations["functionalTestRuntimeOnly"].extendsFrom(configurations["testRuntimeOnly"])
+
+val functionalTestTask =
+    tasks.register<Test>("functionalTest") {
+        group = "verification"
+        description = "Runs functional tests."
+        testClassesDirs = functionalTest.output.classesDirs
+        classpath = functionalTest.runtimeClasspath
+        useJUnitPlatform()
+    }
+
+gradlePlugin.testSourceSets(functionalTest)
+
+tasks.check {
+    dependsOn(functionalTestTask)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.assertj.core)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}

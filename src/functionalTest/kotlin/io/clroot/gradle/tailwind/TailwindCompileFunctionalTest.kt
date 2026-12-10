@@ -194,4 +194,32 @@ class TailwindCompileFunctionalTest {
 
         assertThat(result.output).contains("Tailwind CSS failed with exit code", "no-such-utility")
     }
+
+    @Test
+    fun `a class name assembled at runtime fails the build with file and line`() {
+        writeBuild()
+        write(
+            "src/main/java/example/Badge.java",
+            "package example;\nclass Badge {\n    String css(String tone) { return \"bg-\" + tone + \"-500\"; }\n}\n",
+        )
+
+        val result = runner("tailwindCompile").buildAndFail()
+
+        assertThat(result.output)
+            .contains("Class names assembled at runtime are missing from the CSS")
+            .contains("src/main/java/example/Badge.java:3: bg-\" +")
+    }
+
+    @Test
+    fun `the dynamic class check can be turned off`() {
+        writeBuild(configuration = "checkDynamicClasses = false")
+        write(
+            "src/main/java/example/Badge.java",
+            "package example;\nclass Badge {\n    String css(String tone) { return \"bg-\" + tone + \"-500 flex\"; }\n}\n",
+        )
+
+        val result = runner("tailwindCompile").build()
+
+        assertThat(result.task(":tailwindCompile")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    }
 }

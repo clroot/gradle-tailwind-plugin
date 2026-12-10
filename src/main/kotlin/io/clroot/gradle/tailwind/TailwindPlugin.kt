@@ -40,6 +40,7 @@ class TailwindPlugin : Plugin<Project> {
             task.sources.from(extension.sources)
             task.outputPath.set(extension.outputPath)
             task.minify.set(extension.minify)
+            task.checkDynamicClasses.set(extension.checkDynamicClasses)
             task.customExecutable.set(extension.executable)
             // With a custom executable the version says nothing about what runs.
             task.cliVersion.set(extension.executable.map { "" }.orElse(extension.version))

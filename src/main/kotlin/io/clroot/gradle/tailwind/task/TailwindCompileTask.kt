@@ -1,10 +1,12 @@
 package io.clroot.gradle.tailwind.task
 
+import io.clroot.gradle.tailwind.check.DynamicClassCheck
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
@@ -48,6 +50,10 @@ abstract class TailwindCompileTask : DefaultTask() {
     @get:Input
     abstract val minify: Property<Boolean>
 
+    /** Whether a class name assembled at runtime fails the task. */
+    @get:Input
+    abstract val checkDynamicClasses: Property<Boolean>
+
     /** Identifies a downloaded CLI. Not set when [customExecutable] is. */
     @get:Input
     @get:Optional
@@ -72,6 +78,9 @@ abstract class TailwindCompileTask : DefaultTask() {
     @get:Inject
     protected abstract val fileSystemOperations: FileSystemOperations
 
+    @get:Inject
+    protected abstract val projectLayout: ProjectLayout
+
     @TaskAction
     fun compile() {
         val userCss = input.orNull?.asFile
@@ -80,6 +89,13 @@ abstract class TailwindCompileTask : DefaultTask() {
                 "${userCss.absolutePath} imports \"tailwindcss\". Remove that import: the plugin adds it, " +
                     "with automatic source detection turned off so that only tailwind.sources is scanned.",
             )
+        }
+
+        if (checkDynamicClasses.get()) {
+            val findings = DynamicClassCheck.scan(sources.asFileTree.files)
+            if (findings.isNotEmpty()) {
+                throw GradleException(DynamicClassCheck.message(findings, projectLayout.projectDirectory.asFile))
+            }
         }
 
         val entry = File(temporaryDir, "entry.css")

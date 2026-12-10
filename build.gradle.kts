@@ -43,6 +43,13 @@ gradlePlugin {
             tags = listOf("tailwind", "tailwindcss", "css", "frontend")
             implementationClass = "io.clroot.gradle.tailwind.TailwindPlugin"
         }
+        create("tailwindSources") {
+            id = "io.clroot.gradle-tailwind.sources"
+            displayName = "Gradle Tailwind Sources Plugin"
+            description = "Offers a module's sources to the project that compiles Tailwind CSS with io.clroot.gradle-tailwind"
+            tags = listOf("tailwind", "tailwindcss", "css", "frontend")
+            implementationClass = "io.clroot.gradle.tailwind.TailwindSourcesPlugin"
+        }
     }
 }
 

@@ -1,3 +1,4 @@
+import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -42,6 +43,11 @@ gradlePlugin {
             description = "Builds Tailwind CSS v4 with the standalone CLI for JVM server-rendered apps - no Node.js required"
             tags = listOf("tailwind", "tailwindcss", "css", "frontend")
             implementationClass = "io.clroot.gradle.tailwind.TailwindPlugin"
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
         create("tailwindSources") {
             id = "io.clroot.gradle-tailwind.sources"
@@ -49,6 +55,11 @@ gradlePlugin {
             description = "Offers a module's sources to the project that compiles Tailwind CSS with io.clroot.gradle-tailwind"
             tags = listOf("tailwind", "tailwindcss", "css", "frontend")
             implementationClass = "io.clroot.gradle.tailwind.TailwindSourcesPlugin"
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }

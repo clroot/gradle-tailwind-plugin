@@ -1,0 +1,42 @@
+name: New feature
+description: Something gradle-tailwind-plugin cannot do yet.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - plugin (tasks, DSL, CLI download)
+        - examples (sample projects)
+        - docs
+        - ci (workflows, publishing)
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you cannot do today, and how you work around it if you can.
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be possible once this is done.
+      placeholder: |
+        - ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: design
+    attributes:
+      label: Design
+      description: Optional. Configuration, API, schema or UI changes you have in mind.
+    validations:
+      required: false

@@ -1,0 +1,76 @@
+name: Bug
+description: Something does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the [open and closed issues](https://github.com/clroot/gradle-tailwind-plugin/issues?q=is%3Aissue) first.
+        Please do not report security problems here. Contact the maintainer privately instead.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Where the problem shows up. Pick more than one if unsure.
+      multiple: true
+      options:
+        - plugin (tasks, DSL, CLI download)
+        - examples (sample projects)
+        - docs
+        - ci (workflows, publishing)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Affects version
+      description: Release version or commit hash you are running.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Anything below that applies.
+      value: |
+        - Plugin applied to: java / kotlin("jvm") / kotlin("multiplatform")
+        - Gradle version:
+        - JDK version:
+        - Tailwind CSS version:
+        - OS and architecture: Linux (glibc / musl) / macOS / Windows, x64 / arm64
+        - Configuration cache: on / off
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happens, and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Output of the failing task run with `--info --stacktrace`, for example `./gradlew tailwindCompile --info --stacktrace`.
+        Remove passwords, tokens and hostnames you do not want to share.
+      render: text
+    validations:
+      required: false

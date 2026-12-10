@@ -21,9 +21,6 @@ class TailwindSetupFunctionalTest {
     @field:TempDir
     lateinit var projectDir: File
 
-    @field:TempDir
-    lateinit var gradleUserHome: File
-
     private val binary = "#!/bin/sh\necho fake tailwind\n".toByteArray()
     private val assetName = Platform.current().assetName
     private val requests = AtomicInteger()
@@ -31,15 +28,19 @@ class TailwindSetupFunctionalTest {
 
     private val baseUrl get() = "http://127.0.0.1:${server.address.port}/download"
     private val binarySha256 by lazy {
-        val file = File(gradleUserHome, "stand-in").apply { writeBytes(binary) }
+        val file = File(projectDir, "stand-in").apply { writeBytes(binary) }
         TailwindDownloadService.sha256Of(file).also { file.delete() }
     }
-    private val installed get() = File(gradleUserHome, "caches/io.clroot.gradle-tailwind/4.3.5/$assetName")
+
+    // The Gradle user home is shared, so each test installs a version of its own.
+    private val version = "0.0.${System.nanoTime()}"
+    private val cacheDir = File(testKitDir, "caches/io.clroot.gradle-tailwind")
+    private val installed get() = File(cacheDir, "$version/$assetName")
 
     @BeforeEach
     fun startServer() {
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/download/v4.3.5/$assetName") { exchange ->
+        server.createContext("/download/") { exchange ->
             requests.incrementAndGet()
             exchange.sendResponseHeaders(200, binary.size.toLong())
             exchange.responseBody.use { it.write(binary) }
@@ -50,6 +51,8 @@ class TailwindSetupFunctionalTest {
     @AfterEach
     fun stopServer() {
         server.stop(0)
+        File(cacheDir, version).deleteRecursively()
+        File(cacheDir, PINNED_VERSION).deleteRecursively()
     }
 
     private fun runner(
@@ -58,7 +61,7 @@ class TailwindSetupFunctionalTest {
     ) = GradleRunner
         .create()
         .withProjectDir(dir)
-        .withTestKitDir(gradleUserHome)
+        .withTestKitDir(testKitDir)
         .withPluginClasspath()
         .withArguments(*args, "--configuration-cache")
         .forwardOutput()
@@ -84,7 +87,7 @@ class TailwindSetupFunctionalTest {
 
     @Test
     fun `downloads the CLI into the Gradle user home once`() {
-        writeBuild(projectDir, "version = \"4.3.5\"\nsha256 = \"$binarySha256\"")
+        writeBuild(projectDir, "version = \"$version\"\nsha256 = \"$binarySha256\"")
 
         val first = runner(projectDir, "tailwindSetup").build()
 
@@ -103,8 +106,8 @@ class TailwindSetupFunctionalTest {
     @Test
     fun `another project reuses the downloaded CLI`() {
         val other = File(projectDir, "other")
-        writeBuild(File(projectDir, "one"), "version = \"4.3.5\"\nsha256 = \"$binarySha256\"")
-        writeBuild(other, "version = \"4.3.5\"\nsha256 = \"$binarySha256\"")
+        writeBuild(File(projectDir, "one"), "version = \"$version\"\nsha256 = \"$binarySha256\"")
+        writeBuild(other, "version = \"$version\"\nsha256 = \"$binarySha256\"")
 
         runner(File(projectDir, "one"), "tailwindSetup").build()
         val result = runner(other, "tailwindSetup", "--info").build()
@@ -116,7 +119,7 @@ class TailwindSetupFunctionalTest {
 
     @Test
     fun `a checksum mismatch fails and leaves nothing behind`() {
-        writeBuild(projectDir, "version = \"4.3.5\"\nsha256 = \"${"0".repeat(64)}\"")
+        writeBuild(projectDir, "version = \"$version\"\nsha256 = \"${"0".repeat(64)}\"")
 
         val result = runner(projectDir, "tailwindSetup").buildAndFail()
 
@@ -127,12 +130,12 @@ class TailwindSetupFunctionalTest {
 
     @Test
     fun `the pinned checksum rejects a different binary`() {
-        writeBuild(projectDir, "version = \"4.3.5\"")
+        writeBuild(projectDir, "version = \"$PINNED_VERSION\"")
 
         val result = runner(projectDir, "tailwindSetup").buildAndFail()
 
         assertThat(result.output).contains("Checksum mismatch")
-        assertThat(installed).doesNotExist()
+        assertThat(File(cacheDir, "$PINNED_VERSION/$assetName")).doesNotExist()
     }
 
     @Test
@@ -143,14 +146,14 @@ class TailwindSetupFunctionalTest {
 
         assertThat(result.output)
             .contains("Tailwind CSS 9.9.9 is not known to this version of the plugin")
-            .contains("4.3.5")
+            .contains(PINNED_VERSION)
         assertThat(requests.get()).isZero()
     }
 
     @Test
     fun `an installed executable skips the download`() {
         val cli = File(projectDir, "tailwindcss").apply { writeBytes(binary) }
-        writeBuild(projectDir, "version = \"4.3.5\"\nexecutable = file(\"${cli.name}\")")
+        writeBuild(projectDir, "version = \"$version\"\nexecutable = file(\"${cli.name}\")")
 
         val result = runner(projectDir, "tailwindSetup").build()
 
@@ -160,11 +163,16 @@ class TailwindSetupFunctionalTest {
 
     @Test
     fun `offline mode fails when the CLI is not cached`() {
-        writeBuild(projectDir, "version = \"4.3.5\"\nsha256 = \"$binarySha256\"")
+        writeBuild(projectDir, "version = \"$version\"\nsha256 = \"$binarySha256\"")
 
         val result = runner(projectDir, "tailwindSetup", "--offline").buildAndFail()
 
         assertThat(result.output).contains("offline mode")
         assertThat(requests.get()).isZero()
+    }
+
+    private companion object {
+        /** Has a pinned checksum, and no other test downloads it for real. */
+        const val PINNED_VERSION = "4.0.0"
     }
 }

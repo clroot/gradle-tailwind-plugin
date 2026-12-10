@@ -20,6 +20,12 @@ abstract class TailwindExtension {
     /** Directories scanned for class names. `from` adds to the defaults, `setFrom` replaces them. */
     abstract val sources: ConfigurableFileCollection
 
+    /**
+     * Kotlin Multiplatform only: the Kotlin source set whose resources receive the compiled CSS,
+     * for example `jvmMain`. Required unless the project has exactly one JVM target.
+     */
+    abstract val resourceSourceSet: Property<String>
+
     /** Whether the compiled CSS is minified. */
     abstract val minify: Property<Boolean>
 

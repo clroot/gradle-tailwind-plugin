@@ -18,14 +18,10 @@ class TailwindCompileFunctionalTest {
     private val page get() = projectDir.resolve("src/main/java/example/Page.java")
     private val processedCss get() = projectDir.resolve("build/resources/main/static/tailwind.css")
 
-    private fun runner(vararg args: String) =
-        GradleRunner
-            .create()
-            .withProjectDir(projectDir)
-            .withTestKitDir(testKitDir)
-            .withPluginClasspath()
-            .withArguments(*args, "--configuration-cache", "--build-cache")
-            .forwardOutput()
+    private fun runner(vararg args: String): GradleRunner {
+        val arguments = listOf(*args, "--configuration-cache", "--build-cache")
+        return testRunner(projectDir).withArguments(arguments)
+    }
 
     private fun write(
         path: String,

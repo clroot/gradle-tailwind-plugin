@@ -1,7 +1,6 @@
 package io.clroot.gradle.tailwind
 
 import org.assertj.core.api.Assertions.assertThat
-import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -17,14 +16,7 @@ class TailwindMultiModuleFunctionalTest {
 
     private val css get() = projectDir.resolve("app/build/resources/main/static/tailwind.css")
 
-    private fun runner(vararg args: String) =
-        GradleRunner
-            .create()
-            .withProjectDir(projectDir)
-            .withTestKitDir(testKitDir)
-            .withPluginClasspath()
-            .withArguments(*args, "--configuration-cache")
-            .forwardOutput()
+    private fun runner(vararg args: String) = testRunner(projectDir).withArguments(*args, "--configuration-cache")
 
     private fun write(
         path: String,

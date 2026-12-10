@@ -1,7 +1,6 @@
 package io.clroot.gradle.tailwind
 
 import org.assertj.core.api.Assertions.assertThat
-import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -10,14 +9,7 @@ class TailwindPluginFunctionalTest {
     @field:TempDir
     lateinit var projectDir: File
 
-    private fun runner(vararg args: String) =
-        GradleRunner
-            .create()
-            .withProjectDir(projectDir)
-            .withTestKitDir(testKitDir)
-            .withPluginClasspath()
-            .withArguments(*args)
-            .forwardOutput()
+    private fun runner(vararg args: String) = testRunner(projectDir).withArguments(*args)
 
     @Test
     fun `applying the plugin registers the tailwind extension with its defaults`() {

@@ -86,6 +86,8 @@ val functionalTestTask =
                 .get()
                 .asFile.absolutePath,
         )
+        // ./gradlew functionalTest -PtestGradleVersion=8.5 runs the test builds on that Gradle version.
+        systemProperty("tailwind.testGradleVersion", providers.gradleProperty("testGradleVersion").getOrElse(""))
     }
 
 gradlePlugin.testSourceSets(functionalTest)
